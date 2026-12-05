@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STUDY LIFE</title>
+  <meta name="theme-color" content="#4f46e5">
+  <script>
+    (function () {
+      const icone = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#4f46e5"/><rect x="100" y="100" width="312" height="312" rx="50" fill="white"/><rect x="150" y="190" width="212" height="22" rx="11" fill="#4f46e5"/><rect x="150" y="250" width="212" height="22" rx="11" fill="#4f46e5"/><rect x="150" y="310" width="140" height="22" rx="11" fill="#4f46e5"/></svg>');
+      const manifest = {
+        name: "STUDY LIFE",
+        short_name: "StudyLife",
+        start_url: location.href.split("#")[0],
+        display: "standalone",
+        background_color: "#f4f6fb",
+        theme_color: "#4f46e5",
+        icons: [{ src: icone, sizes: "192x192 512x512", type: "image/svg+xml" }]
+      };
+      const lien = document.createElement("link");
+      lien.rel = "manifest";
+      lien.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" }));
+      document.head.appendChild(lien);
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #f4f6fb; padding-bottom: 70px; }
+    header { background: #4f46e5; color: white; padding: 16px; text-align: center; font-size: 20px; }
+    section { display: none; padding: 16px; }
+    section.active { display: block; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: white; border-top: 1px solid #ddd; }
+    nav button { flex: 1; padding: 12px 4px; border: none; background: none; font-size: 13px; }
+    nav button.active { color: #4f46e5; font-weight: bold; }
+    .vert { color: #16a34a; }
+    .rouge { color: #dc2626; }
+
+    /* Tâches */
+    .ligne { display: flex; gap: 8px; margin: 12px 0; }
+    .ligne input[type="text"] { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; min-width: 0; }
+    .ligne button { padding: 10px 14px; border: none; background: #4f46e5; color: white; border-radius: 8px; font-size: 16px; }
+    .tache { display: flex; align-items: center; gap: 10px; background: white; padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+    .tache span { flex: 1; }
+    .tache.faite span { text-decoration: line-through; color: #999; }
+    .tache button { border: none; background: none; font-size: 18px; }
+
+    /* Budget */
+    .resume { display: flex; gap: 8px; margin: 12px 0; }
+    .carte { flex: 1; background: white; padding: 10px 6px; border-radius: 8px; text-align: center; }
+    .carte small { display: block; color: #666; font-size: 12px; margin-bottom: 4px; }
+    .carte strong { font-size: 14px; }
+    .formBudget { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .formBudget input, .formBudget select { padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; background: white; }
+    .formBudget button { padding: 12px; border: none; background: #4f46e5; color: white; border-radius: 8px; font-size: 16px; }
+    .operation { display: flex; align-items: center; gap: 10px; background: white; padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+    .operation .desc { flex: 1; }
+    .operation button { border: none; background: none; font-size: 18px; }
+
+    /* Cours */
+    .matiere { background: white; padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+    .matiere-tete { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .matiere-tete .nom { flex: 1; font-weight: bold; }
+    .matiere-tete button { border: none; background: none; font-size: 18px; }
+    .notes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .note { background: #eef2ff; color: #4f46e5; padding: 4px 8px; border-radius: 12px; font-size: 14px; }
+    .formNote { display: flex; gap: 8px; }
+    .formNote input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; min-width: 0; }
+    .formNote button { padding: 8px 12px; border: none; background: #4f46e5; color: white; border-radius: 8px; font-size: 14px; }
+    .formMatiere { display: flex; gap: 8px; margin: 12px 0; }
+    .formMatiere input { padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; min-width: 0; }
+    .formMatiere input.nom { flex: 1; }
+    .formMatiere input.coef { width: 70px; }
+    .formMatiere button { padding: 10px 14px; border: none; background: #4f46e5; color: white; border-radius: 8px; font-size: 16px; }
+
+    /* Habitudes */
+    .habitude { background: white; padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+    .habitude-tete { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .habitude-tete input { width: 22px; height: 22px; }
+    .habitude-tete .nom { flex: 1; font-weight: bold; }
+    .habitude-tete .serie { color: #ea580c; font-size: 14px; }
+    .habitude-tete button { border: none; background: none; font-size: 18px; }
+    .semaine { display: flex; justify-content: space-between; }
+    .jour { text-align: center; font-size: 12px; color: #666; }
+    .jour .pastille { width: 28px; height: 28px; border-radius: 50%; background: #e5e7eb; margin: 0 auto 4px; }
+    .jour.ok .pastille { background: #16a34a; }
+  </style>
+</head>
+<body>
+  <header>📚 STUDY LIFE</header>
+
+  <!-- TÂCHES -->
+  <section id="organisation" class="active">
+    <h2>Mes tâches</h2>
+    <div class="ligne">
+      <input type="text" id="nouvelleTache" placeholder="Ex : réviser anatomie">
+      <button id="btnAjouter">Ajouter</button>
+    </div>
+    <div id="listeTaches"></div>
+  </section>
+
+  <!-- BUDGET -->
+  <section id="budget">
+    <h2>Mon budget</h2>
+    <div class="resume">
+      <div class="carte"><small>Revenus</small><strong id="totalRevenus" class="vert">0 DT</strong></div>
+      <div class="carte"><small>Dépenses</small><strong id="totalDepenses" class="rouge">0 DT</strong></div>
+      <div class="carte"><small>Solde</small><strong id="solde">0 DT</strong></div>
+    </div>
+    <div class="formBudget">
+      <input type="text" id="budgetDesc" placeholder="Ex : bourse, transport, repas">
+      <input type="text" id="budgetMontant" inputmode="decimal" placeholder="Montant en DT">
+      <select id="budgetType">
+        <option value="revenu">Revenu (+)</option>
+        <option value="depense">Dépense (-)</option>
+      </select>
+      <button id="btnBudget">Ajouter</button>
+    </div>
+    <div id="listeBudget"></div>
+  </section>
+
+  <!-- COURS -->
+  <section id="cours">
+    <h2>Mes cours</h2>
+    <div class="carte" style="margin:12px 0;">
+      <small>Moyenne générale</small>
+      <strong id="moyenneGenerale">--</strong>
+    </div>
+    <div class="formMatiere">
+      <input type="text" class="nom" id="matiereNom" placeholder="Matière (ex : Anatomie)">
+      <input type="text" class="coef" id="matiereCoef" inputmode="decimal" placeholder="Coef">
+      <button id="btnMatiere">+</button>
+    </div>
+    <div id="listeMatieres"></div>
+  </section>
+
+  <!-- HABITUDES -->
+  <section id="habitudes">
+    <h2>Mes habitudes</h2>
+    <div class="carte" style="margin:12px 0;">
+      <small>Aujourd'hui</small>
+      <strong id="progressionJour">--</strong>
+    </div>
+    <div class="ligne">
+      <input type="text" id="nouvelleHabitude" placeholder="Ex : boire 2L d'eau">
+      <button id="btnHabitude">Ajouter</button>
+    </div>
+    <div id="listeHabitudes"></div>
+  </section>
+
+  <nav>
+    <button data-page="organisation" class="active">📝<br>Tâches</button>
+    <button data-page="budget">💰<br>Budget</button>
+    <button data-page="cours">📖<br>Cours</button>
+    <button data-page="habitudes">✅<br>Habitudes</button>
+  </nav>
+
+  <script>
+    // ===== NAVIGATION =====
+    const boutons = document.querySelectorAll("nav button");
+    const sections = document.querySelectorAll("section");
+
+    boutons.forEach(bouton => {
+      bouton.addEventListener("click", () => {
+        boutons.forEach(b => b.classList.remove("active"));
+        sections.forEach(s => s.classList.remove("active"));
+        bouton.classList.add("active");
+        document.getElementById(bouton.dataset.page).classList.add("active");
+      });
+    });
+
+    // ===== MODULE TÂCHES =====
+    let taches = JSON.parse(localStorage.getItem("taches")) || [];
+
+    function sauvegarderTaches() {
+      localStorage.setItem("taches", JSON.stringify(taches));
+    }
+
+    function afficherTaches() {
+      const liste = document.getElementById("listeTaches");
+      liste.innerHTML = "";
+      taches.forEach((t, i) => {
+        const div = document.createElement("div");
+        div.className = "tache" + (t.faite ? " faite" : "");
+
+        const caseCocher = document.createElement("input");
+        caseCocher.type = "checkbox";
+        caseCocher.checked = t.faite;
+        caseCocher.addEventListener("change", () => {
+          taches[i].faite = !taches[i].faite;
+          sauvegarderTaches();
+          afficherTaches();
+        });
+
+        const texte = document.createElement("span");
+        texte.textContent = t.texte;
+
+        const supprimer = document.createElement("button");
+        supprimer.textContent = "🗑️";
+        supprimer.addEventListener("click", () => {
+          taches.splice(i, 1);
+          sauvegarderTaches();
+          afficherTaches();
+        });
+
+        div.appendChild(caseCocher);
+        div.appendChild(texte);
+        div.appendChild(supprimer);
+        liste.appendChild(div);
+      });
+    }
+
+    document.getElementById("btnAjouter").addEventListener("click", () => {
+      const champ = document.getElementById("nouvelleTache");
+      const texte = champ.value.trim();
+      if (texte === "") return;
+      taches.push({ texte: texte, faite: false });
+      champ.value = "";
+      sauvegarderTaches();
+      afficherTaches();
+    });
+
+    afficherTaches();
+
+    // ===== MODULE BUDGET =====
+    let operations = JSON.parse(localStorage.getItem("operations")) || [];
+
+    function sauvegarderOperations() {
+      localStorage.setItem("operations", JSON.stringify(operations));
+    }
+
+    function formater(nombre) {
+      return nombre.toFixed(3) + " DT";
+    }
+
+    function afficherBudget() {
+      const liste = document.getElementById("listeBudget");
+      liste.innerHTML = "";
+      let revenus = 0;
+      let depenses = 0;
+
+      operations.forEach((op, i) => {
+        if (op.type === "revenu") revenus += op.montant;
+        else depenses += op.montant;
+
+        const div = document.createElement("div");
+        div.className = "operation";
+
+        const desc = document.createElement("span");
+        desc.className = "desc";
+        desc.textContent = op.desc;
+
+        const montant = document.createElement("strong");
+        montant.className = op.type === "revenu" ? "vert" : "rouge";
+        montant.textContent = (op.type === "revenu" ? "+" : "-") + formater(op.montant);
+
+        const supprimer = document.createElement("button");
+        supprimer.textContent = "🗑️";
+        supprimer.addEventListener("click", () => {
+          operations.splice(i, 1);
+          sauvegarderOperations();
+          afficherBudget();
+        });
+
+        div.appendChild(desc);
+        div.appendChild(montant);
+        div.appendChild(supprimer);
+        liste.appendChild(div);
+      });
+
+      const solde = revenus - depenses;
+      document.getElementById("totalRevenus").textContent = formater(revenus);
+      document.getElementById("totalDepenses").textContent = formater(depenses);
+      const soldeEl = document.getElementById("solde");
+      soldeEl.textContent = formater(solde);
+      soldeEl.className = solde >= 0 ? "vert" : "rouge";
+    }
+
+    document.getElementById("btnBudget").addEventListener("click", () => {
+      const desc = document.getElementById("budgetDesc").value.trim();
+      const montant = parseFloat(document.getElementById("budgetMontant").value.replace(",", "."));
+      const type = document.getElementById("budgetType").value;
+
+      if (desc === "" || isNaN(montant) || montant <= 0) {
+        alert("Écris une description et un montant valide.");
+        return;
+      }
+
+      operations.push({ desc: desc, montant: montant, type: type });
+      document.getElementById("budgetDesc").value = "";
+      document.getElementById("budgetMontant").value = "";
+      sauvegarderOperations();
+      afficherBudget();
+    });
+
+    afficherBudget();
+
+    // ===== MODULE COURS =====
+    let matieres = JSON.parse(localStorage.getItem("matieres")) || [];
+
+    function sauvegarderMatieres() {
+      localStorage.setItem("matieres", JSON.stringify(matieres));
+    }
+
+    function moyenneMatiere(m) {
+      if (m.notes.length === 0) return null;
+      const somme = m.notes.reduce((a, b) => a + b, 0);
+      return somme / m.notes.length;
+    }
+
+    function afficherCours() {
+      const liste = document.getElementById("listeMatieres");
+      liste.innerHTML = "";
+      let totalPoints = 0;
+      let totalCoef = 0;
+
+      matieres.forEach((m, i) => {
+        const moy = moyenneMatiere(m);
+        if (moy !== null) {
+          totalPoints += moy * m.coef;
+          totalCoef += m.coef;
+        }
+
+        const bloc = document.createElement("div");
+        bloc.className = "matiere";
+
+        const tete = document.createElement("div");
+        tete.className = "matiere-tete";
+
+        const nom = document.createElement("span");
+        nom.className = "nom";
+        nom.textContent = m.nom + " (coef " + m.coef + ")";
+
+        const moyEl = document.createElement("strong");
+        moyEl.textContent = moy === null ? "--" : moy.toFixed(2) + "/20";
+        if (moy !== null) moyEl.className = moy >= 10 ? "vert" : "rouge";
+
+        const suppr = document.createElement("button");
+        suppr.textContent = "🗑️";
+        suppr.addEventListener("click", () => {
+          matieres.splice(i, 1);
+          sauvegarderMatieres();
+          afficherCours();
+        });
+
+        tete.appendChild(nom);
+        tete.appendChild(moyEl);
+        tete.appendChild(suppr);
+        bloc.appendChild(tete);
+
+        const zoneNotes = document.createElement("div");
+        zoneNotes.className = "notes";
+        m.notes.forEach((n, j) => {
+          const badge = document.createElement("span");
+          badge.className = "note";
+          badge.textContent = n + " ✕";
+          badge.addEventListener("click", () => {
+            matieres[i].notes.splice(j, 1);
+            sauvegarderMatieres();
+            afficherCours();
+          });
+          zoneNotes.appendChild(badge);
+        });
+        bloc.appendChild(zoneNotes);
+
+        const form = document.createElement("div");
+        form.className = "formNote";
+        const champ = document.createElement("input");
+        champ.type = "text";
+        champ.inputMode = "decimal";
+        champ.placeholder = "Note sur 20";
+        const btn = document.createElement("button");
+        btn.textContent = "Ajouter";
+        btn.addEventListener("click", () => {
+          const valeur = parseFloat(champ.value.replace(",", "."));
+          if (isNaN(valeur) || valeur < 0 || valeur > 20) {
+            alert("Écris une note entre 0 et 20.");
+            return;
+          }
+          matieres[i].notes.push(valeur);
+          sauvegarderMatieres();
+          afficherCours();
+        });
+        form.appendChild(champ);
+        form.appendChild(btn);
+        bloc.appendChild(form);
+
+        liste.appendChild(bloc);
+      });
+
+      const gen = document.getElementById("moyenneGenerale");
+      if (totalCoef === 0) {
+        gen.textContent = "--";
+        gen.className = "";
+      } else {
+        const moyG = totalPoints / totalCoef;
+        gen.textContent = moyG.toFixed(2) + "/20";
+        gen.className = moyG >= 10 ? "vert" : "rouge";
+      }
+    }
+
+    document.getElementById("btnMatiere").addEventListener("click", () => {
+      const nom = document.getElementById("matiereNom").value.trim();
+      const coef = parseFloat(document.getElementById("matiereCoef").value.replace(",", "."));
+      if (nom === "" || isNaN(coef) || coef <= 0) {
+        alert("Écris un nom de matière et un coefficient valide.");
+        return;
+      }
+      matieres.push({ nom: nom, coef: coef, notes: [] });
+      document.getElementById("matiereNom").value = "";
+      document.getElementById("matiereCoef").value = "";
+      sauvegarderMatieres();
+      afficherCours();
+    });
+
+    afficherCours();
+
+    // ===== MODULE HABITUDES =====
+    let habitudes = JSON.parse(localStorage.getItem("habitudes")) || [];
+
+    function sauvegarderHabitudes() {
+      localStorage.setItem("habitudes", JSON.stringify(habitudes));
+    }
+
+    function cleDate(date) {
+      const a = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const j = String(date.getDate()).padStart(2, "0");
+      return a + "-" + m + "-" + j;
+    }
+
+    function dateIlYa(n) {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return d;
+    }
+
+    function calculerSerie(h) {
+      let serie = 0;
+      let decalage = h.jours.includes(cleDate(dateIlYa(0))) ? 0 : 1;
+      while (h.jours.includes(cleDate(dateIlYa(decalage)))) {
+        serie++;
+        decalage++;
+      }
+      return serie;
+    }
+
+    function afficherHabitudes() {
+      const liste = document.getElementById("listeHabitudes");
+      liste.innerHTML = "";
+      const aujourdhui = cleDate(new Date());
+      const lettres = ["D", "L", "M", "M", "J", "V", "S"];
+      let faitesAujourdhui = 0;
+
+      habitudes.forEach((h, i) => {
+        const faite = h.jours.includes(aujourdhui);
+        if (faite) faitesAujourdhui++;
+
+        const bloc = document.createElement("div");
+        bloc.className = "habitude";
+
+        const tete = document.createElement("div");
+        tete.className = "habitude-tete";
+
+        const caseCocher = document.createElement("input");
+        caseCocher.type = "checkbox";
+        caseCocher.checked = faite;
+        caseCocher.addEventListener("change", () => {
+          if (faite) {
+            habitudes[i].jours = habitudes[i].jours.filter(j => j !== aujourdhui);
+          } else {
+            habitudes[i].jours.push(aujourdhui);
+          }
+          sauvegarderHabitudes();
+          afficherHabitudes();
+        });
+
+        const nom = document.createElement("span");
+        nom.className = "nom";
+        nom.textContent = h.nom;
+
+        const serie = document.createElement("span");
+        serie.className = "serie";
+        serie.textContent = "🔥 " + calculerSerie(h);
+
+        const suppr = document.createElement("button");
+        suppr.textContent = "🗑️";
+        suppr.addEventListener("click", () => {
+          habitudes.splice(i, 1);
+          sauvegarderHabitudes();
+          afficherHabitudes();
+        });
+
+        tete.appendChild(caseCocher);
+        tete.appendChild(nom);
+        tete.appendChild(serie);
+        tete.appendChild(suppr);
+        bloc.appendChild(tete);
+
+        const semaine = document.createElement("div");
+        semaine.className = "semaine";
+        for (let n = 6; n >= 0; n--) {
+          const d = dateIlYa(n);
+          const jour = document.createElement("div");
+          jour.className = "jour" + (h.jours.includes(cleDate(d)) ? " ok" : "");
+          const pastille = document.createElement("div");
+          pastille.className = "pastille";
+          const lettre = document.createElement("span");
+          lettre.textContent = lettres[d.getDay()];
+          jour.appendChild(pastille);
+          jour.appendChild(lettre);
+          semaine.appendChild(jour);
+        }
+        bloc.appendChild(semaine);
+
+        liste.appendChild(bloc);
+      });
+
+      const prog = document.getElementById("progressionJour");
+      if (habitudes.length === 0) {
+        prog.textContent = "--";
+        prog.className = "";
+      } else {
+              prog.textContent
+      prog.className = faitesAujourdhui === habitudes.length ? "vert" : "";
+    }
+    }
+
+    document.getElementById("btnHabitude").addEventListener("click", () => {
+      const champ = document.getElementById("nouvelleHabitude");
+      const nom = champ.value.trim();
+      if (nom === "") return;
+      habitudes.push({ nom: nom, jours: [] });
+      champ.value = "";
+      sauvegarderHabitudes();
+      afficherHabitudes();
+    });
+
+    afficherHabitudes();
+  </script>
+</body>
+</html>
+   
