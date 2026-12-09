@@ -1,0 +1,144 @@
+/* ===== COULEURS (clair / sombre) ===== */
+:root {
+  --fond: #f4f6fb;
+  --carte: #ffffff;
+  --texte: #111111;
+  --texte2: #666666;
+  --bordure: #cccccc;
+  --bordure-nav: #dddddd;
+  --accent: #4f46e5;
+  --bouton: #4f46e5;
+  --accent-clair: #eef2ff;
+  --pastille: #e5e7eb;
+  --bandeau-fond: #fef3c7;
+  --bandeau-texte: #92400e;
+  --vert: #16a34a;
+  --rouge: #dc2626;
+  --grise: #999999;
+}
+:root[data-theme="sombre"] {
+  --fond: #0f172a;
+  --carte: #1e293b;
+  --texte: #f1f5f9;
+  --texte2: #94a3b8;
+  --bordure: #475569;
+  --bordure-nav: #334155;
+  --accent: #a5b4fc;
+  --accent-clair: #312e81;
+  --pastille: #334155;
+  --bandeau-fond: #422006;
+  --bandeau-texte: #fde68a;
+  --vert: #4ade80;
+  --rouge: #f87171;
+  --grise: #64748b;
+}
+
+/* ===== BASE ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { font-family: sans-serif; background: var(--fond); color: var(--texte); padding-bottom: 70px; }
+header { background: #4f46e5; color: white; padding: 16px; text-align: center; font-size: 20px; }
+section { display: none; padding: 16px; }
+section.active { display: block; }
+h2 { margin-bottom: 4px; }
+input, select, textarea { font-family: inherit; background: var(--carte); color: var(--texte); border: 1px solid var(--bordure); border-radius: 8px; font-size: 16px; padding: 10px; min-width: 0; }
+input::placeholder, textarea::placeholder { color: var(--texte2); }
+button { font-family: inherit; color: inherit; cursor: pointer; }
+.vert { color: var(--vert); }
+.rouge { color: var(--rouge); }
+
+/* ===== NAVIGATION ===== */
+nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--carte); border-top: 1px solid var(--bordure-nav); }
+nav button { flex: 1; padding: 12px 2px; border: none; background: none; font-size: 12px; color: var(--texte); }
+nav button.active { color: var(--accent); font-weight: bold; }
+
+/* ===== BANDEAU DE RAPPEL ===== */
+.bandeau { display: none; background: var(--bandeau-fond); color: var(--bandeau-texte); padding: 10px 16px; font-size: 14px; align-items: center; gap: 8px; }
+.bandeau.visible { display: flex; }
+.bandeau span { flex: 1; }
+.bandeau button { border: none; background: none; font-size: 18px; color: inherit; }
+
+/* ===== TÂCHES ===== */
+.ligne { display: flex; gap: 8px; margin: 12px 0; }
+.ligne input[type="text"] { flex: 1; }
+.ligne button { padding: 10px 14px; border: none; background: var(--bouton); color: white; border-radius: 8px; font-size: 16px; }
+.formTache { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.formTache input, .formTache select { width: 100%; }
+.formTache button { padding: 12px; border: none; background: var(--bouton); color: white; border-radius: 8px; font-size: 16px; }
+.formTache label { font-size: 13px; color: var(--texte2); }
+#btnCloche { width: 100%; padding: 10px; border: 1px dashed var(--accent); background: var(--carte); color: var(--accent); border-radius: 8px; font-size: 14px; }
+.tache { display: flex; align-items: center; gap: 10px; background: var(--carte); padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+.tache .corps { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.tache.faite .texte { text-decoration: line-through; color: var(--grise); }
+.tache .rappel { font-size: 12px; color: var(--texte2); }
+.tache .rappel.retard { color: var(--rouge); font-weight: bold; }
+.tache button { border: none; background: none; font-size: 18px; }
+
+/* ===== BUDGET ===== */
+.resume { display: flex; gap: 8px; margin: 12px 0; }
+.carte { flex: 1; background: var(--carte); padding: 10px 6px; border-radius: 8px; text-align: center; }
+.carte-seule { margin: 12px 0; }
+.carte small { display: block; color: var(--texte2); font-size: 12px; margin-bottom: 4px; }
+.carte strong { font-size: 14px; }
+.formBudget { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.formBudget button { padding: 12px; border: none; background: var(--bouton); color: white; border-radius: 8px; font-size: 16px; }
+.operation { display: flex; align-items: center; gap: 10px; background: var(--carte); padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+.operation .desc { flex: 1; }
+.operation button { border: none; background: none; font-size: 18px; }
+
+/* Graphique */
+.blocGraphe { background: var(--carte); padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+.blocGraphe h3 { font-size: 15px; margin-bottom: 8px; }
+.graphe { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 130px; }
+.mois { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.barres { display: flex; align-items: flex-end; gap: 3px; height: 110px; }
+.barre { width: 12px; border-radius: 3px 3px 0 0; min-height: 2px; }
+.barre.rev { background: var(--vert); }
+.barre.dep { background: var(--rouge); }
+.mois small { font-size: 11px; color: var(--texte2); margin-top: 4px; }
+.legende { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--texte2); margin-top: 8px; }
+.rond { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+.rond-vert { background: var(--vert); }
+.rond-rouge { background: var(--rouge); }
+.videGraphe { text-align: center; color: var(--grise); font-size: 14px; padding: 30px 0; }
+
+/* ===== COURS ===== */
+.matiere { background: var(--carte); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+.matiere-tete { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.matiere-tete .nom { flex: 1; font-weight: bold; }
+.matiere-tete button { border: none; background: none; font-size: 18px; }
+.notes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.note { background: var(--accent-clair); color: var(--accent); padding: 4px 8px; border-radius: 12px; font-size: 14px; cursor: pointer; }
+.formNote { display: flex; gap: 8px; }
+.formNote input { flex: 1; padding: 8px; }
+.formNote button { padding: 8px 12px; border: none; background: var(--bouton); color: white; border-radius: 8px; font-size: 14px; }
+.formMatiere { display: flex; gap: 8px; margin: 12px 0; }
+.formMatiere input.nom { flex: 1; }
+.formMatiere input.coef { width: 70px; }
+.formMatiere button { padding: 10px 14px; border: none; background: var(--bouton); color: white; border-radius: 8px; font-size: 16px; }
+
+/* ===== HABITUDES ===== */
+.habitude { background: var(--carte); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+.habitude-tete { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.habitude-tete input { width: 22px; height: 22px; padding: 0; }
+.habitude-tete .nom { flex: 1; font-weight: bold; }
+.habitude-tete .serie { color: #ea580c; font-size: 14px; }
+.habitude-tete button { border: none; background: none; font-size: 18px; }
+.semaine { display: flex; justify-content: space-between; }
+.jour { text-align: center; font-size: 12px; color: var(--texte2); }
+.jour .pastille { width: 28px; height: 28px; border-radius: 50%; background: var(--pastille); margin: 0 auto 4px; }
+.jour.ok .pastille { background: var(--vert); }
+
+/* ===== PLUS (apparence + sauvegarde) ===== */
+.bloc { background: var(--carte); padding: 14px; border-radius: 8px; margin: 12px 0; display: flex; flex-direction: column; gap: 10px; }
+.bloc h3 { font-size: 16px; }
+.bloc hr { border: none; border-top: 1px solid var(--bordure); margin: 6px 0; }
+.aide { font-size: 13px; color: var(--texte2); line-height: 1.4; }
+.bloc textarea { width: 100%; font-size: 13px; resize: vertical; }
+.bloc input[type="file"] { font-size: 13px; border: none; padding: 0; background: none; }
+.gros { padding: 12px; border: none; background: var(--bouton); color: white; border-radius: 8px; font-size: 16px; }
+.deux { display: flex; gap: 8px; }
+.deux button { flex: 1; padding: 10px; border: 1px solid var(--accent); background: var(--carte); color: var(--accent); border-radius: 8px; font-size: 15px; }
+.message { font-size: 14px; min-height: 18px; }
+.message.ok { color: var(--vert); }
+.message.erreur { color: var(--rouge); }

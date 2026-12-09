@@ -1,5 +1,18 @@
-const CACHE = "studylife-v1";
-const FICHIERS = ["./", "./index.html"];
+const CACHE = "studylife-v3";
+const FICHIERS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./css/style.css",
+  "./js/app.js",
+  "./js/taches.js",
+  "./js/budget.js",
+  "./js/cours.js",
+  "./js/habitudes.js",
+  "./js/plus.js",
+  "./icon-192.png",
+  "./icon-512.png"
+];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)));
